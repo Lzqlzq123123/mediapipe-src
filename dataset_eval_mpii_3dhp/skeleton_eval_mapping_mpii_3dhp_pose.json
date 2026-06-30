@@ -1,0 +1,37 @@
+{
+  "_comment": "MPI-INF-3DHP test-set body-only evaluation against MediaPipe Holistic pose_world.",
+  "joint_sets": [
+    {
+      "name": "pose_common",
+      "pred_stream": "pose_world",
+      "gt_stream": "pose_world",
+      "joints": [
+        {"name": "left_shoulder", "pred": 11, "gt": 11},
+        {"name": "right_shoulder", "pred": 12, "gt": 12},
+        {"name": "left_elbow", "pred": 13, "gt": 13},
+        {"name": "right_elbow", "pred": 14, "gt": 14},
+        {"name": "left_wrist", "pred": 15, "gt": 15},
+        {"name": "right_wrist", "pred": 16, "gt": 16},
+        {"name": "left_hip", "pred": 23, "gt": 23},
+        {"name": "right_hip", "pred": 24, "gt": 24},
+        {"name": "left_knee", "pred": 25, "gt": 25},
+        {"name": "right_knee", "pred": 26, "gt": 26},
+        {"name": "left_ankle", "pred": 27, "gt": 27},
+        {"name": "right_ankle", "pred": 28, "gt": 28}
+      ]
+    }
+  ],
+  "angle_sets": [
+    {
+      "name": "pose_angles",
+      "pred_stream": "pose_world",
+      "gt_stream": "pose_world",
+      "angles": [
+        {"name": "left_elbow_flex", "pred": [11, 13, 15], "gt": [11, 13, 15]},
+        {"name": "right_elbow_flex", "pred": [12, 14, 16], "gt": [12, 14, 16]},
+        {"name": "left_knee_flex", "pred": [23, 25, 27], "gt": [23, 25, 27]},
+        {"name": "right_knee_flex", "pred": [24, 26, 28], "gt": [24, 26, 28]}
+      ]
+    }
+  ]
+}

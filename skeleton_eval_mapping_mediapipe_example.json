@@ -1,0 +1,84 @@
+{
+  "_comment": "Example for comparing two JSONL files that both use the current MediaPipe UDP schema. Dataset converters should output the same schema, then adjust gt indices here.",
+  "joint_sets": [
+    {
+      "name": "pose_common",
+      "pred_stream": "pose_world",
+      "gt_stream": "pose_world",
+      "joints": [
+        {"name": "nose", "pred": 0, "gt": 0},
+        {"name": "left_shoulder", "pred": 11, "gt": 11},
+        {"name": "right_shoulder", "pred": 12, "gt": 12},
+        {"name": "left_elbow", "pred": 13, "gt": 13},
+        {"name": "right_elbow", "pred": 14, "gt": 14},
+        {"name": "left_wrist", "pred": 15, "gt": 15},
+        {"name": "right_wrist", "pred": 16, "gt": 16},
+        {"name": "left_hip", "pred": 23, "gt": 23},
+        {"name": "right_hip", "pred": 24, "gt": 24},
+        {"name": "left_knee", "pred": 25, "gt": 25},
+        {"name": "right_knee", "pred": 26, "gt": 26},
+        {"name": "left_ankle", "pred": 27, "gt": 27},
+        {"name": "right_ankle", "pred": 28, "gt": 28}
+      ]
+    },
+    {
+      "name": "left_hand",
+      "pred_stream": "left_hand",
+      "gt_stream": "left_hand",
+      "joints": [
+        {"name": "wrist", "pred": 0, "gt": 0},
+        {"name": "thumb_tip", "pred": 4, "gt": 4},
+        {"name": "index_tip", "pred": 8, "gt": 8},
+        {"name": "middle_tip", "pred": 12, "gt": 12},
+        {"name": "ring_tip", "pred": 16, "gt": 16},
+        {"name": "pinky_tip", "pred": 20, "gt": 20}
+      ]
+    },
+    {
+      "name": "right_hand",
+      "pred_stream": "right_hand",
+      "gt_stream": "right_hand",
+      "joints": [
+        {"name": "wrist", "pred": 0, "gt": 0},
+        {"name": "thumb_tip", "pred": 4, "gt": 4},
+        {"name": "index_tip", "pred": 8, "gt": 8},
+        {"name": "middle_tip", "pred": 12, "gt": 12},
+        {"name": "ring_tip", "pred": 16, "gt": 16},
+        {"name": "pinky_tip", "pred": 20, "gt": 20}
+      ]
+    }
+  ],
+  "angle_sets": [
+    {
+      "name": "pose_angles",
+      "pred_stream": "pose_world",
+      "gt_stream": "pose_world",
+      "angles": [
+        {"name": "left_elbow_flex", "pred": [11, 13, 15], "gt": [11, 13, 15]},
+        {"name": "right_elbow_flex", "pred": [12, 14, 16], "gt": [12, 14, 16]},
+        {"name": "left_knee_flex", "pred": [23, 25, 27], "gt": [23, 25, 27]},
+        {"name": "right_knee_flex", "pred": [24, 26, 28], "gt": [24, 26, 28]}
+      ]
+    },
+    {
+      "name": "left_hand_angles",
+      "pred_stream": "left_hand",
+      "gt_stream": "left_hand",
+      "angles": [
+        {"name": "thumb_ip_flex", "pred": [2, 3, 4], "gt": [2, 3, 4]},
+        {"name": "index_pip_flex", "pred": [5, 6, 7], "gt": [5, 6, 7]},
+        {"name": "middle_pip_flex", "pred": [9, 10, 11], "gt": [9, 10, 11]}
+      ]
+    },
+    {
+      "name": "right_hand_angles",
+      "pred_stream": "right_hand",
+      "gt_stream": "right_hand",
+      "angles": [
+        {"name": "thumb_ip_flex", "pred": [2, 3, 4], "gt": [2, 3, 4]},
+        {"name": "index_pip_flex", "pred": [5, 6, 7], "gt": [5, 6, 7]},
+        {"name": "middle_pip_flex", "pred": [9, 10, 11], "gt": [9, 10, 11]}
+      ]
+    }
+  ]
+}

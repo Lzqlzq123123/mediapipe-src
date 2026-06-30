@@ -1,0 +1,153 @@
+# MediaPipe graph that runs Pose and Hands as independent GPU solution graphs.
+# Hands uses palm detection/tracking directly instead of deriving ROIs from pose.
+
+# GPU buffer. (GpuBuffer)
+input_stream: "input_video"
+
+# GPU image with pose and hand annotations. (GpuBuffer)
+output_stream: "output_video"
+
+# Pose solution outputs.
+output_stream: "pose_landmarks"
+output_stream: "pose_world_landmarks"
+
+# Hands solution outputs.
+output_stream: "multi_hand_landmarks"
+output_stream: "multi_hand_world_landmarks"
+output_stream: "multi_handedness"
+
+# Use the full pose landmark model.
+node {
+  calculator: "ConstantSidePacketCalculator"
+  output_side_packet: "PACKET:pose_model_complexity"
+  node_options: {
+    [type.googleapis.com/mediapipe.ConstantSidePacketCalculatorOptions]: {
+      packet { int_value: 1 }
+    }
+  }
+}
+
+# Use the full hand landmark and palm detection models.
+node {
+  calculator: "ConstantSidePacketCalculator"
+  output_side_packet: "PACKET:hand_model_complexity"
+  node_options: {
+    [type.googleapis.com/mediapipe.ConstantSidePacketCalculatorOptions]: {
+      packet { int_value: 1 }
+    }
+  }
+}
+
+# Track up to two hands, matching the default MediaPipe Hands solution setup.
+node {
+  calculator: "ConstantSidePacketCalculator"
+  output_side_packet: "PACKET:num_hands"
+  node_options: {
+    [type.googleapis.com/mediapipe.ConstantSidePacketCalculatorOptions]: {
+      packet { int_value: 2 }
+    }
+  }
+}
+
+# Reuse previous landmarks for video/live tracking.
+node {
+  calculator: "ConstantSidePacketCalculator"
+  output_side_packet: "PACKET:use_prev_landmarks"
+  node_options: {
+    [type.googleapis.com/mediapipe.ConstantSidePacketCalculatorOptions]: {
+      packet { bool_value: true }
+    }
+  }
+}
+
+# Disable segmentation for a clean pose + hands overlay.
+node {
+  calculator: "ConstantSidePacketCalculator"
+  output_side_packet: "PACKET:enable_segmentation"
+  node_options: {
+    [type.googleapis.com/mediapipe.ConstantSidePacketCalculatorOptions]: {
+      packet { bool_value: false }
+    }
+  }
+}
+
+# Keep only one frame in flight to bound latency for live camera use.
+node {
+  calculator: "FlowLimiterCalculator"
+  input_stream: "input_video"
+  input_stream: "FINISHED:output_video"
+  input_stream_info: {
+    tag_index: "FINISHED"
+    back_edge: true
+  }
+  output_stream: "throttled_input_video"
+  node_options: {
+    [type.googleapis.com/mediapipe.FlowLimiterCalculatorOptions] {
+      max_in_flight: 1
+      max_in_queue: 1
+      in_flight_timeout: 0
+    }
+  }
+}
+
+# Runs the official MediaPipe Pose GPU solution path.
+node {
+  calculator: "PoseLandmarkGpu"
+  input_side_packet: "MODEL_COMPLEXITY:pose_model_complexity"
+  input_side_packet: "ENABLE_SEGMENTATION:enable_segmentation"
+  input_side_packet: "USE_PREV_LANDMARKS:use_prev_landmarks"
+  input_stream: "IMAGE:throttled_input_video"
+  output_stream: "LANDMARKS:pose_landmarks"
+  output_stream: "WORLD_LANDMARKS:pose_world_landmarks"
+  output_stream: "DETECTION:pose_detection"
+  output_stream: "ROI_FROM_LANDMARKS:pose_roi"
+}
+
+# Runs the official MediaPipe Hands GPU solution path, independent of pose.
+node {
+  calculator: "HandLandmarkTrackingGpu"
+  input_side_packet: "NUM_HANDS:num_hands"
+  input_side_packet: "MODEL_COMPLEXITY:hand_model_complexity"
+  input_side_packet: "USE_PREV_LANDMARKS:use_prev_landmarks"
+  input_stream: "IMAGE:throttled_input_video"
+  output_stream: "LANDMARKS:multi_hand_landmarks"
+  output_stream: "WORLD_LANDMARKS:multi_hand_world_landmarks"
+  output_stream: "HANDEDNESS:multi_handedness"
+  output_stream: "PALM_DETECTIONS:palm_detections"
+  output_stream: "HAND_ROIS_FROM_LANDMARKS:hand_rects_from_landmarks"
+  output_stream: "HAND_ROIS_FROM_PALM_DETECTIONS:hand_rects_from_palm_detections"
+}
+
+node {
+  calculator: "ImagePropertiesCalculator"
+  input_stream: "IMAGE_GPU:throttled_input_video"
+  output_stream: "SIZE:image_size"
+}
+
+# Converts pose landmarks to render data without segmentation recoloring.
+node {
+  calculator: "PoseLandmarksToRenderData"
+  input_stream: "LANDMARKS:pose_landmarks"
+  input_stream: "ROI:pose_roi"
+  input_stream: "IMAGE_SIZE:image_size"
+  output_stream: "RENDER_DATA:pose_render_data"
+}
+
+# Draws pose first, then hands are rendered on top by the hand renderer.
+node {
+  calculator: "AnnotationOverlayCalculator"
+  input_stream: "IMAGE_GPU:throttled_input_video"
+  input_stream: "VECTOR:pose_render_data"
+  output_stream: "IMAGE_GPU:pose_output_video"
+}
+
+node {
+  calculator: "HandRendererSubgraph"
+  input_stream: "IMAGE:pose_output_video"
+  input_stream: "DETECTIONS:palm_detections"
+  input_stream: "LANDMARKS:multi_hand_landmarks"
+  input_stream: "HANDEDNESS:multi_handedness"
+  input_stream: "NORM_RECTS:0:hand_rects_from_palm_detections"
+  input_stream: "NORM_RECTS:1:hand_rects_from_landmarks"
+  output_stream: "IMAGE:output_video"
+}

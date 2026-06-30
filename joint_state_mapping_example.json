@@ -1,0 +1,54 @@
+{
+  "_comment": "Example only. Replace joint names, signs, offsets, and limits with your robot model before control.",
+  "publish_unmapped": false,
+  "joints": [
+    {
+      "source": "pose.left_shoulder_elev",
+      "name": "left_shoulder_pitch_joint",
+      "scale": 1.0,
+      "offset_deg": 0.0,
+      "min_deg": -30.0,
+      "max_deg": 150.0
+    },
+    {
+      "source": "pose.left_elbow_flex",
+      "name": "left_elbow_joint",
+      "scale": 1.0,
+      "offset_deg": 0.0,
+      "min_deg": 0.0,
+      "max_deg": 150.0
+    },
+    {
+      "source": "pose.right_shoulder_elev",
+      "name": "right_shoulder_pitch_joint",
+      "scale": 1.0,
+      "offset_deg": 0.0,
+      "min_deg": -30.0,
+      "max_deg": 150.0
+    },
+    {
+      "source": "pose.right_elbow_flex",
+      "name": "right_elbow_joint",
+      "scale": 1.0,
+      "offset_deg": 0.0,
+      "min_deg": 0.0,
+      "max_deg": 150.0
+    },
+    {
+      "source": "left_hand.index_pip_flex",
+      "name": "left_index_pip_joint",
+      "scale": 1.0,
+      "offset_deg": 0.0,
+      "min_deg": 0.0,
+      "max_deg": 100.0
+    },
+    {
+      "source": "right_hand.index_pip_flex",
+      "name": "right_index_pip_joint",
+      "scale": 1.0,
+      "offset_deg": 0.0,
+      "min_deg": 0.0,
+      "max_deg": 100.0
+    }
+  ]
+}
